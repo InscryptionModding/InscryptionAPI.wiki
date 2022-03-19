@@ -424,6 +424,12 @@ public static EncounterBlueprintData BuildBlueprintTwo()
 }
 ```
 
+Now that you have your encounter blueprint setup, add it with the manager:
+
+```c#
+EncounterManager.Add(BuildBlueprintTwo());
+```
+
 ### Special Sequencers
 
 Special sequencers are essentially 'global abilities;' they listen to the same triggers that cards do and can execute code based on these triggers (such as whenever cards are played or die, at the start of each turn, etc). 
@@ -474,6 +480,9 @@ If you have a specific blueprint that you want your opponent type to use, using 
 public override IEnumerator IntroSequence(EncounterData encounter)
 {
 	encounterData.Blueprint = BuildBlueprintTwo();
+        List<List<CardInfo>> plan = EncounterBuilder.BuildOpponentTurnPlan(encounterData.Blueprint, difficulty, removeLockedCards);
+	base.ReplaceAndAppendTurnPlan(plan);
+	yield return QueueNewCards();
         yield return base.IntroSequence(encounter);
 }
 ```
