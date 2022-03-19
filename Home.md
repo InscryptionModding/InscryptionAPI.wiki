@@ -479,7 +479,7 @@ If you have a specific blueprint that you want your opponent type to use, using 
 ```c#
 public override IEnumerator IntroSequence(EncounterData encounter)
 {
-	encounterData.Blueprint = BuildBlueprintTwo();
+	encounterData.Blueprint = EncounterManager.AllEncountersCopy.Find(enc => enc.name == "TurnPlan_2");
         List<List<CardInfo>> plan = EncounterBuilder.BuildOpponentTurnPlan(encounterData.Blueprint, difficulty, removeLockedCards);
 	base.ReplaceAndAppendTurnPlan(plan);
 	yield return QueueNewCards();
