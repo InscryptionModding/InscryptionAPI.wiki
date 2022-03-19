@@ -382,6 +382,48 @@ Unlike abilities, encounters are encoded into the game's data through a combinat
 
 To create a custom encounter (for example, a custom boss fight), you will need some combination of opponents, special sequencers, and AI.
 
+### Encounter turn plan
+
+The card(s) that will be used in the encounter.
+```c#
+public static readonly EncounterBlueprintData.CardBlueprint bp_Bonehound = new EncounterBlueprintData.CardBlueprint
+{
+	card = CardSpawner.GetCardByName("Bonehound")
+};
+
+public static readonly EncounterBlueprintData.CardBlueprint bp_Bonepile = new EncounterBlueprintData.CardBlueprint
+{
+	card = CardSpawner.GetCardByName("Bonepile")
+};
+```
+
+For setting up the EncounterBlueprintData.
+
+1. In this example, the card Bonehound will spawn twice on the first turn. The slot that they spawn in is randomized.
+2. Second and Third turns nothing spawns.
+3. Fourth and fifth turns a Bonepile spawns.
+4. No spawns on sixth turn.
+5. Seventh turn a another Bonepile spawn.
+
+```c#
+public static EncounterBlueprintData BuildBlueprintTwo()
+{
+	var blueprint = ScriptableObject.CreateInstance<EncounterBlueprintData>();
+	blueprint.name = "TurnPlan_2";
+	blueprint.turns = new List<List<EncounterBlueprintData.CardBlueprint>>
+	{
+		new List<EncounterBlueprintData.CardBlueprint> { bp_Bonehound, bp_Bonehound },
+		new List<EncounterBlueprintData.CardBlueprint> {  },
+		new List<EncounterBlueprintData.CardBlueprint>(),
+		new List<EncounterBlueprintData.CardBlueprint> { bp_Bonepile },
+		new List<EncounterBlueprintData.CardBlueprint> { bp_Bonepile },
+		new List<EncounterBlueprintData.CardBlueprint>(),
+		new List<EncounterBlueprintData.CardBlueprint> { bp_Bonepile }
+	};
+	return blueprint;
+}
+```
+
 ### Special Sequencers
 
 Special sequencers are essentially 'global abilities;' they listen to the same triggers that cards do and can execute code based on these triggers (such as whenever cards are played or die, at the start of each turn, etc). 
@@ -425,6 +467,16 @@ public class MyBossOpponent : Part1BossOpponent
 ```
 
 Note that the third parameter in OpponentManager.Add is a string, and that string is the same ID that was set in the code snippet for the special sequencer in the previous example.
+
+If you have a specific blueprint that you want your opponent type to use, using the example for setting up the blueprint from before, then in in the `Awake`, `Start`, or `IntroSequence` override you can set it there if you didn't already set it in the EncounterData object:
+
+```c#
+public override IEnumerator IntroSequence(EncounterData encounter)
+{
+	encounterData.Blueprint = BuildBlueprintTwo();
+        yield return base.IntroSequence(encounter);
+}
+```
 
 ### AI
 
