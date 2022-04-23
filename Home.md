@@ -65,6 +65,7 @@ public static readonly Ability OtherAbility = GuidManager.GetEnumValue<Ability>(
 All of these values are stored in the modded save file.
 
 ### Custom Save Game Data
+
 If your mod needs to save data, the ModdedSaveManager class is here to help. There are two chunks of extra save data that you can access here: 'SaveData' (which persists across runs) and 'RunState' (which is reset on every run). Note that these require you to pass in a GUID, which should be your mod's plugin GUID, and an arbitrary key, which you can select for each property to you want to save.
 
 The easiest way to use these helpers is to map them behind static properties, like so:
@@ -98,6 +99,7 @@ CardInfo myCard = CardManager.New("example_card", "Sample Card", 2, 2, "This is 
 ```
 
 From here, you can modify the card as you wish, and the changes will stay synced with the game:
+
 ```c#
 CardInfo myCard = CardManager.New("example_card", "Sample Card", 2, 2, "This is just a sample card");
 myCard.cost = 2;
@@ -115,28 +117,80 @@ CardInfo myCard = CardManager.New("example_card", "Sample Card", 2, 2, "This is 
     .SetRare();
 ```
 
-The following card extensions are available:
-- **SetPortrait:** Assigns the cards primary art, and optionally its emissive portrait as well. You can supply Texture2D directly, or supply a path to the card's art.
-- **SetEmissivePortrait:** If a card already has a portrait and you just want to modify it's emissive portrait, you can use this. Note that this will throw an exception if the card does not have a portrait already.
-- **SetAltPortrait:** Assigns the card's alternate portrait
-- **SetPixelPortrait:** Assigns the card's pixel portrait (for GBC mode)
-- **SetCost:** Sets the cost for the card
-- **SetDefaultPart1Card:** Sets all of the metadata necessary to make this card playable in Part 1 (Leshy's cabin).
-- **SetGBCPlayable:** Sets all of the metadata necessary to make this card playable in Part 2.
-- **SetDefaultPart3Card:** Sets all of the metadata necessary to make this card playable in Part 3 (P03's cabin).
-- **SetRare:** Sets all of the metadata ncessary to make this card look and play as Rare.
-- **SetTerrain:** Sets all of the metadata necessary to make this card look and play as terrain
-- **SetTail:** Creates tail parameters. Note that you must also add the TailOnHit ability for this to do anything
-- **SetIceCube:** Creates ice cube parameters. Note that you must also add the IceCube ability for this to do anything
-- **SetEvolve:** Creates evolve parameters. Note that you must also add the Evolve ability for this to do anything
+The following CardInfo extensions are available:
+
+#### Adders
+
 - **AddAbilities:** Add any number of abilities to the card. This will add duplicates.
 - **AddAppearances:** Add any number of appearance behaviors to the card. No duplicates will be added.
+- **AddDecal:** Add any number of decals to the card. No duplicates will be added.
 - **AddMetaCategories:** Add any number of metacategories to the card. No duplicates will be added.
+- **AddSpecialAbilities:** Add any number of special abilities to the card. No duplicates will be added.
 - **AddTraits:** Add any number of traits to the card. No duplicates will be added.
 - **AddTribes:** Add any number of tribes to the card. No duplicates will be added.
-- **AddSpecialAbilities:** Add any number of special abilities to the card. No duplicates will be added.
+
+#### Setters
+
+- **SetAltPortrait:** Assigns the card's alternate portrait.
+- **SetEmissivePortrait:** If a card already has a portrait and you just want to modify it's emissive portrait, you can use this. Note that this will throw an exception if the card does not have a portrait already.
+- **SetPixelPortrait:** Assigns the card's pixel portrait (for GBC mode).
+- **SetPortrait:** Assigns the card's primary art, and optionally its emissive portrait as well. You can supply Texture2D directly, supply a path to the card's art, or a Sprite.
+- **SetPortraitAndEmission:** Assigns the card's primary art and emissive portrait at the same time.
+- **SetBasic:** Sets a number of basic properties of the card, such as displayedName, baseAttack, baseHealth, and description (optional).
+- **SetBaseGameCard:** Sets an indicator of whether this is a base game card or not. A base game card is any card that is part of the vanilla game.
+- **SetDisplayedName:** Sets the displayed name of the card.
+- **SetName:** Sets the name of the card. If no modPrefix is provided when setting, will just use the name provided when setting.
+- **SetNames:** Sets the card name and displayed name of the card.
+- **SetBaseAttackAndHealth:** Sets the base attack and health of the card.
+- **SetCost:** Sets the cost or costs for the card.
+- **SetBloodCost:** Sets the blood cost of the card.
+- **SetBonesCost:** Sets the bones cost of the card.
+- **SetEnergyCost:** Sets the energy cost of the card.
+- **SetGemsCost:** Sets the gems cost of the card.
+- **SetDefaultPart1Card:** Sets all of the metadata necessary to make this card playable in Part 1 (Leshy's cabin).
+- **SetDefaultPart3Card:** Sets all of the metadata necessary to make this card playable in Part 3 (P03's cabin).
+- **SetGBCPlayable:** Sets all of the metadata necessary to make this card playable in Part 2.
+- **SetRare:** Sets all of the metadata ncessary to make this card look and play as Rare.
+- **SetTerrain:** Sets all of the metadata necessary to make this card look and play as terrain.
+- **SetTraits:** Sets any number of traits to the the card.
+- **SetTribes:** Set any number of tribes to the the card.
+- **SetEvolve:** Creates evolve parameters. Note that you must also add the Evolve ability for this to do anything.
+- **SetIceCube:** Creates ice cube parameters. Note that you must also add the IceCube ability for this to do anything.
+- **SetStatIcon:** Sets the stat icon to the card.
+- **SetTail:** Creates tail parameters. Note that you must also add the TailOnHit ability for this to do anything.
+- **SetLostTailPortrait:** Assign the card's portrait when it has dodged the hit and loses it's 'tail'.
+
+#### Helpers
+
+##### CardInfo
+
+- **CreateBlueprint:** This will create an `EncounterBlueprintData.CardBlueprint` to be used for `EncounterBlueprintData`.
+  - `EncounterBlueprintData.CardBlueprint = myCardInfo.CreateBlueprint();`
+- **LacksAbility:** Check the CardInfo not having a specific Ability.
+- **HasSpecialAbility:** Check the CardInfo having a specific SpecialTriggeredAbility.
+- **LacksSpecialAbility:** Check the CardInfo not having a specific SpecialTriggeredAbility.
+- **LacksTrait:** Check the CardInfo not having a specific Trait.
+- **IsNotOfTribe:** Check the CardInfo not being of a specific Tribe.
+- **SpawnInHand:** Spawn the CardInfo object to the player's hand.
+  - `yield return myCardInfo.SpawnInHand();`
+
+##### PlayableCard
+
+- **LacksAbility:** Check the PlayableCard not having a specific Ability.
+- **HasSpecialAbility:** Check the PlayableCard having a specific SpecialTriggeredAbility. This checks both the CardInfo object and the TemporaryMods of the PlayableCard object.
+- **LacksSpecialAbility:** Check the PlayableCard not having a specific SpecialTriggeredAbility.
+- **HasTrait:** Check the PlayableCard having a specific Trait. This is the same as saying `myPlayableCard.Info.HasTrait(trait)`.
+- **LacksTrait:** Check the PlayableCard not having a specific Trait. This is the same as saying `!myPlayableCard.Info.HasTrait(trait)`.
+- **IsOfTribe:** Check the PlayableCard being of a specific Tribe. This is the same as saying `myPlayableCard.Info.IsOfTribe(tribe)`.
+- **IsNotOfTribe:** Check the PlayableCard not being of a specific Tribe. This is the same as saying `!myPlayableCard.Info.IsOfTribe(tribe)`.
+- **NotDead:** Check the PlayableCard not being null and not Dead.
+- **IsPlayerCard:** Check the PlayableCard if it is the player's card. This is the same as saying `!myPlayableCard.OpponentCard`.
+- **HasOpposingCard:** Check if the PlayableCard has a card opposing it in the opposite slot.
+- **OpposingSlot:** Retrieve the CardSlot object that is opposing this PlayableCard.
+- **OpposingCard:** Retrieve the PlayableCard that is opposing this PlayableCard in the opposite slot, if it exists. Returns null if no card exists, or if the opposing slot is null.
 
 ### Evolve, Tail, Ice Cube, and delayed loading
+
 It's possible that at the time your card is built, the card that you want to evolve into has not been built yet. You can use the event handler to delay building the evolve/icecube/tail parameters of your card, or you can use the extension methods above which will handle that for you.
 
 However, note that if you use these extension methods to build these parameters, and the card does not exist yet, the parameters will come back null. You will not see the evolve parameters until you add the evolution to the card list **and** you get a fresh copy of the card from CardLoader (as would happen in game).
@@ -222,6 +276,7 @@ AbilityManager.New(MyPlugin.guid, "Ability Name", "Ability Description", typeof(
 - **SetDefaultPart3Ability:** Makes this appear in the part 3 rulebook and be valid for create-a-card (make sure your power level is accurate here!)
 
 #### How abilities are programmed
+
 Abilities require an instance of AbilityInfo that contains the information about the ability, but they also require you to write your own class that inherits from AbilityBehaviour and describes how the ability functions.
 
 AbilityBehaviour contains a *lot* of virtual methods. For each event that can happen during a battle, there will be a 'RespondsToXXX' and an 'OnXXX' method that you need to override. The purpose of the 'RespondsToXXX' is to indicate if your ability cares about that event - you must return True in that method for the ability to fire. Then, to actually make the ability function, you need to implement your custom behavior in the 'OnXXX' method.
@@ -289,6 +344,7 @@ SpecialStatIconManager.Add(MyPlugin.guid, "Stat", "My special stat", typeof(MySt
 Because StatIconInfo is so simple, there aren't very many helpers for it.
 
 ### How Stat Icons are programmed
+
 Stat icons require an instance of StatIconInfo that contains the information about the ability, but they also require you to write your own class that inherits from VariableStatBehaviour and describes how the ability functions.
 
 When you implement a variable stat behavior, you need to implement the abstract method GetStateValues. This method returns an array of integers: the value at index 0 is the variable attack power, and the value at index 1 is the variable health.
@@ -314,7 +370,7 @@ Note: you need to be very careful about how complicated the logic is in GetStatV
 
 ### Special Triggered Abilities
 
-Special triggered abilities are a lot like regular abilities; however, they are 'invisible' to the player (that is, they do not have icons or rulebook entries). As such, the API for these is very simple. You simply need to provide your plugin guid, the name of the ability, and the type implementing the ability, and you will be given back a wrapper containing the ID of your newly created special triggered ability.
+Special triggered abilities are a lot like regular abilities; however, they are 'invisible' to the player (that is, they do not have icons or rulebook entries). As such, the API for these is very simple. You simply need to provide your plugin GUID, the name of the ability, and the type implementing the ability, and you will be given back a wrapper containing the ID of your newly created special triggered ability.
 
 Special triggered abilities inherit from DiskCardGame.SpecialCardBehaviour
 
@@ -325,6 +381,7 @@ public readonly static SpecialTriggeredAbility MyAbilityID = SpecialTriggeredAbi
 And now MyAbilityID can be added to CardInfo objects.
 
 #### How special triggered abilities are programmed
+
 Special abilities are the same as regular abilities, except they do not have a metadata object associated with them (because they are not described or documented for the player) and the inherit from SpecialCardBehaviour instead of AbilityBehaviour.
 
 Here is an example from the base game:
@@ -355,6 +412,7 @@ public readonly static CardAppearanceBehaviour.Appearance MyAppearanceID = CardA
 ```
 
 #### How appearance behaviours are programmed
+
 Appearance behaviours implement CardAppearanceBehaviour. There is an abstract method called ApplyAppearance that you must implement - here you override the default appearance of the card. There are also three other virtual methods: ResetAppearance, OnCardAddedToDeck, and OnPreRenderCard that give other hooks in which you can change the card's appearance.
 
 Here is an example from the base game:
@@ -385,15 +443,16 @@ To create a custom encounter (for example, a custom boss fight), you will need s
 ### Encounter turn plan
 
 The card(s) that will be used in the encounter.
+
 ```c#
 public static readonly EncounterBlueprintData.CardBlueprint bp_Bonehound = new EncounterBlueprintData.CardBlueprint
 {
-	card = CardSpawner.GetCardByName("Bonehound")
+ card = CardSpawner.GetCardByName("Bonehound")
 };
 
 public static readonly EncounterBlueprintData.CardBlueprint bp_Bonepile = new EncounterBlueprintData.CardBlueprint
 {
-	card = CardSpawner.GetCardByName("Bonepile")
+ card = CardSpawner.GetCardByName("Bonepile")
 };
 ```
 
@@ -408,19 +467,19 @@ For setting up the EncounterBlueprintData.
 ```c#
 public static EncounterBlueprintData BuildBlueprintTwo()
 {
-	var blueprint = ScriptableObject.CreateInstance<EncounterBlueprintData>();
-	blueprint.name = "TurnPlan_2";
-	blueprint.turns = new List<List<EncounterBlueprintData.CardBlueprint>>
-	{
-		new List<EncounterBlueprintData.CardBlueprint> { bp_Bonehound, bp_Bonehound },
-		new List<EncounterBlueprintData.CardBlueprint> {  },
-		new List<EncounterBlueprintData.CardBlueprint>(),
-		new List<EncounterBlueprintData.CardBlueprint> { bp_Bonepile },
-		new List<EncounterBlueprintData.CardBlueprint> { bp_Bonepile },
-		new List<EncounterBlueprintData.CardBlueprint>(),
-		new List<EncounterBlueprintData.CardBlueprint> { bp_Bonepile }
-	};
-	return blueprint;
+ var blueprint = ScriptableObject.CreateInstance<EncounterBlueprintData>();
+ blueprint.name = "TurnPlan_2";
+ blueprint.turns = new List<List<EncounterBlueprintData.CardBlueprint>>
+ {
+  new List<EncounterBlueprintData.CardBlueprint> { bp_Bonehound, bp_Bonehound },
+  new List<EncounterBlueprintData.CardBlueprint> {  },
+  new List<EncounterBlueprintData.CardBlueprint>(),
+  new List<EncounterBlueprintData.CardBlueprint> { bp_Bonepile },
+  new List<EncounterBlueprintData.CardBlueprint> { bp_Bonepile },
+  new List<EncounterBlueprintData.CardBlueprint>(),
+  new List<EncounterBlueprintData.CardBlueprint> { bp_Bonepile }
+ };
+ return blueprint;
 }
 ```
 
@@ -432,7 +491,7 @@ EncounterManager.Add(BuildBlueprintTwo());
 
 ### Special Sequencers
 
-Special sequencers are essentially 'global abilities;' they listen to the same triggers that cards do and can execute code based on these triggers (such as whenever cards are played or die, at the start of each turn, etc). 
+Special sequencers are essentially 'global abilities;' they listen to the same triggers that cards do and can execute code based on these triggers (such as whenever cards are played or die, at the start of each turn, etc).
 
 While you can inherit directly from SpecialBattleSequencer, there is a hierarchy of existing special sequencers that you may wish to inherit from depending upon your use case. You can use dnSpy to see all of them, but these are three you should be specifically aware of:
 
@@ -453,7 +512,7 @@ public class MyCustomBattleSequencer : Part1BossBattleSequencer
 
 In the context of this API, think of opponents as basically just bosses. There is a enumeration of Opponents called Opponent.Type that refers to the opponent. This name can be confusing in some IDEs, as they may simply show the parameter type as Type, which should not be confused with the System.Type type.
 
-Like everything else, Opponents are classes that you have to write that are responsible for handling the weird things that happen during battle. Depending upon which type of opponent you are buiding, you will need to use one of the following base classes:
+Like everything else, Opponents are classes that you have to write that are responsible for handling the weird things that happen during battle. Depending upon which type of opponent you are building, you will need to use one of the following base classes:
 
 - **Opponent**: The base class for all Opponents. You should probably never inherit from this one directly.
 - **Part1Opponent**: Used for battles in Leshy's cabin
@@ -479,10 +538,10 @@ If you have a specific blueprint that you want your opponent type to use, using 
 ```c#
 public override IEnumerator IntroSequence(EncounterData encounter)
 {
-	encounterData.Blueprint = EncounterManager.AllEncountersCopy.Find(enc => enc.name == "TurnPlan_2");
+ encounterData.Blueprint = EncounterManager.AllEncountersCopy.Find(enc => enc.name == "TurnPlan_2");
         List<List<CardInfo>> plan = EncounterBuilder.BuildOpponentTurnPlan(encounterData.Blueprint, difficulty, removeLockedCards);
-	base.ReplaceAndAppendTurnPlan(plan);
-	yield return QueueNewCards();
+ base.ReplaceAndAppendTurnPlan(plan);
+ yield return QueueNewCards();
         yield return base.IntroSequence(encounter);
 }
 ```
@@ -561,7 +620,7 @@ The values of NodePosition are:
 
 Map nodes can implement logic to determine whether or not they should appear. To do this, you need to implement a custom 'node data' object which inherits from CustomNodeData. There is a virtual method called Initialize that you should override. Here, you can add prerequisite conditions and forced generation conditions; the former will prevent a node from generating if any condition returns false, and the latter will force the node to generate if any condition returns true.
 
-You can add two types of conditions: simple, or map-aware. A simple condition takes no parameters and returns true or false based on whatever parameters you like (for example, if a certain ascension challenge is active or not). A map-aware condition takes two parameters: the first is the y-value of the node's position, and the second is a list of all map nodes that have previously been generated on this instnace of the map.
+You can add two types of conditions: simple, or map-aware. A simple condition takes no parameters and returns true or false based on whatever parameters you like (for example, if a certain ascension challenge is active or not). A map-aware condition takes two parameters: the first is the y-value of the node's position, and the second is a list of all map nodes that have previously been generated on this instance of the map.
 
 Here is a code sample:
 
@@ -598,6 +657,7 @@ NodeManager.Add<MyCustomSequencer, MySpecialNodeData>(
 ## Ascension (Kaycee's Mod)
 
 ### Adding new Challenges
+
 The API supports adding new Challenges as part of Kaycee's Mod using the ChallengeManager class. You can add a new Challenge using ChallengeManager.Add, either by passing in a new AscensionChallengeInfo object or by passing the individual properties of your challenge (which will construct the information object for you). This will make your challenge automatically appear in the challenge selection screen.
 
 If you use the overload of Add that takes an AscensionChallengeInfo object, note that the "challengeType" field of type AscensionChallenge is completely irrelevant. This is an enumerated value, and it will be set for you by the ChallengeManager to ensure there is no collision with other challenges created by other mods. As such, you need to save the ID that is returned by the Add method of ChallengeManager so that you can reference it later.
